@@ -1,0 +1,3 @@
+# segredos: ficam so no servidor (e no backup restic), nunca no git
+cloudflared/credenciais.json
+cloudflared-conta/
