@@ -1,0 +1,64 @@
+# ZONA PUBLICA do servidor Kalymos -- tudo que e exposto na internet mora aqui.
+#
+# Regra de arquitetura: o que e PRIVADO (Grafana, Prometheus, Loki, Gitea,
+# Vaultwarden, NPM, Keycloak, Jenkins, Hoag, Cartwheel, auto-aws...) fica so
+# no Tailscale e nunca entra nesta rede. O que e PUBLICO (projetos de
+# exposicao) fica so aqui: rede propria (172.30.0.0/24), nenhum container
+# ligado a uma rede privada, sem docker.sock, e o firewall do host (DOCKER-USER
+# + INPUT) derruba qualquer trafego desta rede pro host, pras redes privadas do
+# Docker, pra LAN e pro Tailscale. Se um projeto publico for invadido, o
+# invasor fica preso aqui.
+#
+# Entrada: so pelo Cloudflare Tunnel (cloudflared abre conexao de SAIDA pra
+# Cloudflare; nenhuma porta do host e publicada, nenhuma porta do roteador).
+#
+# Convencao de nomes: subdominio = <app>-<parte>.gustavovieiradearaujo.dev
+# (ex: nyza-frontend) e container = pub-<app>-<parte>. O dominio principal
+# (gustavovieiradearaujo.dev e www) aponta pro portfolio.
+
+name: publico
+
+networks:
+  publico:
+    name: publico
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+x-endurecido: &endurecido
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  networks: [publico]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  cloudflared:
+    <<: *endurecido
+    image: cloudflare/cloudflared:2026.9.3@sha256:072c067d25ccbe61d46e18f0d0723255f2bb5304f7317caa95b27031520ff92c
+    container_name: pub-cloudflared
+    user: "65532:65532"
+    command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 --config /etc/cloudflared/config.yml run
+    volumes:
+      # so o config e a credencial DESTE tunel (nao o cert.pem da conta)
+      - ./cloudflared:/etc/cloudflared:ro
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+
+  portfolio-frontend:
+    <<: *endurecido
+    image: nginxinc/nginx-unprivileged:alpine@sha256:26b0bf6fbf07297983cb341998d79c831508787de26627dd2a112321b9c3a4af
+    container_name: pub-portfolio-frontend
+    volumes:
+      - ./sites/portfolio-frontend:/usr/share/nginx/html:ro
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 50
