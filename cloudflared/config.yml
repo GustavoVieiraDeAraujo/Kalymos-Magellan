@@ -1,0 +1,15 @@
+# Cloudflare Tunnel da ZONA PUBLICA (kalymos-publico). Cada projeto novo:
+#   1) container pub-<app>-<parte> na rede "publico"
+#   2) uma entrada aqui: hostname <app>-<parte>.gustavovieiradearaujo.dev
+#   3) cloudflared tunnel route dns kalymos-publico <hostname>
+# O catch-all no fim devolve 404 pra qualquer hostname nao listado.
+tunnel: c8d51980-5327-4a34-8119-759796a56ff3
+credentials-file: /etc/cloudflared/credenciais.json
+no-autoupdate: true
+
+ingress:
+  - hostname: gustavovieiradearaujo.dev
+    service: http://pub-portfolio-frontend:8080
+  - hostname: www.gustavovieiradearaujo.dev
+    service: http://pub-portfolio-frontend:8080
+  - service: http_status:404
