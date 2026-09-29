@@ -1,0 +1,16 @@
+# Teto de recursos da ZONA PUBLICA inteira (Kalymos Magellan). Todo container
+# publico roda dentro deste slice (cgroup_parent: magellan.slice no compose),
+# entao a soma de todos os projetos publicos nunca passa disto -- o que e
+# privado (monitoramento, Gitea, Jenkins, Keycloak, bots...) nunca fica sem
+# CPU/memoria por causa de um projeto publico sob ataque ou com bug.
+[Unit]
+Description=Kalymos Magellan - teto de recursos da zona publica inteira
+Before=slices.target
+
+[Slice]
+# 2 dos 6 nucleos
+CPUQuota=200%
+# comeca a apertar em 5G, nunca passa de 6G (de 31G)
+MemoryHigh=5G
+MemoryMax=6G
+TasksMax=4096
