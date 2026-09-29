@@ -1,4 +1,5 @@
-# ZONA PUBLICA do servidor Kalymos -- tudo que e exposto na internet mora aqui.
+# ZONA PUBLICA do servidor Kalymos (Kalymos Magellan, em ~/magellan) -- tudo
+# que e exposto na internet mora aqui.
 #
 # Regra de arquitetura: o que e PRIVADO (Grafana, Prometheus, Loki, Gitea,
 # Vaultwarden, NPM, Keycloak, Jenkins, Hoag, Cartwheel, auto-aws...) fica so
@@ -27,6 +28,13 @@ networks:
         - subnet: 172.30.0.0/24
 
 x-endurecido: &endurecido
+  # etiqueta de zona: o fiscal (fiscal/fiscal.py) confere de hora em hora que
+  # todo container publico tem esta etiqueta e cumpre as regras da fronteira
+  labels:
+    kalymos.zona: publica
+  # teto de recursos da zona publica INTEIRA (host/magellan.slice): a soma de
+  # todos os projetos nunca tira CPU/memoria do que e privado
+  cgroup_parent: magellan.slice
   read_only: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
