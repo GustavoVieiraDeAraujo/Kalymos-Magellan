@@ -1,6 +1,10 @@
 #!/bin/bash
-# Isolamento da ZONA PUBLICA do servidor Kalymos (rede docker "publico",
-# 172.30.0.0/24). Idempotente: apaga as regras marcadas com o comentario
+# Isolamento da ZONA PUBLICA do servidor Kalymos (Kalymos Magellan): toda a
+# faixa 172.30.0.0/16 e publica -- a rede "publico" (cloudflared + portfolio)
+# e uma sub-rede /24 por projeto. Nenhuma rede privada pode usar essa faixa.
+# Entre projetos publicos o proprio Docker ja isola (redes bridge diferentes
+# nao se falam); estas regras cuidam da fronteira publico x resto.
+# Idempotente: apaga as regras marcadas com o comentario
 # "kalymos-publico" e recria todas, entao pode rodar quantas vezes quiser.
 #
 # O que a zona publica PODE: falar entre os proprios containers publicos e
@@ -10,7 +14,7 @@
 # pra dentro dela.
 set -euo pipefail
 
-SUB="172.30.0.0/24"
+SUB="172.30.0.0/16"
 TAG="kalymos-publico"
 PRIVADAS=("10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "100.64.0.0/10" "169.254.0.0/16")
 
