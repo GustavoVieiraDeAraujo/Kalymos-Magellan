@@ -5,3 +5,23 @@ cloudflared-conta/
 # estado local do fiscal (gerado a cada execucao)
 fiscal/estado.json
 fiscal/fiscal.log
+# codigo das aplicacoes coldstart: fonte de verdade fica nos repos
+# GustavoVieiraDeAraujo/Cold-Start-Serveless-*, nao duplicar aqui
+apps/coldstart/api/api/
+apps/coldstart/frontend/src/
+apps/coldstart/frontend/package*.json
+apps/coldstart/frontend/index.html
+apps/coldstart/frontend/vite.config.js
+apps/coldstart/pipeline/motor/
+apps/coldstart/pipeline/executar.py
+# dados reais e segredos, nunca no git
+apps/coldstart/dados/
+# backups antigos do compose, nao precisam ficar versionados
+docker-compose-publico.yml.bak-*
+apps/coldstart/api/testes/
+apps/coldstart/api/README.md
+apps/coldstart/api/.gitignore
+apps/coldstart/api/pyproject.toml
+apps/coldstart/api/iniciar.py
+apps/coldstart/frontend/README.md
+apps/coldstart/frontend/.gitignore

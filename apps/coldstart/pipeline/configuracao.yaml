@@ -1,0 +1,23 @@
+grade:
+  sementes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+  horas_simuladas: 168
+  tempos_limite_de_suspensao: [10.0, 30.0, 60.0, 120.0, 300.0, 600.0]
+  margens_de_conservadorismo: [0.25, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+  cenarios_de_cold_start: ["leve", "moderado", "severo"]
+  modelos_preditivos: ["random_forest", "media_movel", "regressao_linear"]
+
+neon:
+  host: "127.0.0.1"
+  porta: 55432
+  banco: "postgres"
+  usuario: "cloud_admin"
+  caminho: "/home/araujo/Desenvolvimento/Projetos/Nova-Proposta-TCC/poc-prewarming/neon-oss"
+
+banco_de_resultados:
+  host: "pub-coldstart-postgres"
+  porta: 5432
+  banco: "coldstart"
+  usuario: "coldstart"
+caminho_do_trace_alibaba: "/home/araujo/Desenvolvimento/Projetos/Nova-Proposta-TCC/poc-prewarming/data/pai_job_table.csv"
+nivel_de_log: "INFO"
+numero_de_processos: 0

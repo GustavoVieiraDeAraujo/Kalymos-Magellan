@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+RUN useradd -u 65532 -m appuser
+
+WORKDIR /app/backend
+
+RUN pip install --no-cache-dir \
+    "fastapi>=0.115" "uvicorn[standard]>=0.30" "argon2-cffi>=25.1" \
+    "PyJWT>=2.9" "pyotp>=2.9" "qrcode[pil]>=8.0" "psycopg2-binary>=2.9"
+
+COPY api/api ./api
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+RUN mkdir -p /dados && chown -R appuser:appuser /app /dados
+
+USER appuser
+
+EXPOSE 8000
+
+CMD ["python", "-m", "uvicorn", "api.principal:aplicacao", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]

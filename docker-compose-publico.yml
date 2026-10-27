@@ -26,6 +26,12 @@ networks:
     ipam:
       config:
         - subnet: 172.30.0.0/24
+  pub-coldstart:
+    name: pub-coldstart
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.1.0/24
 
 x-endurecido: &endurecido
   # etiqueta de zona: o fiscal (fiscal/fiscal.py) confere de hora em hora que
@@ -47,10 +53,11 @@ x-endurecido: &endurecido
 services:
   cloudflared:
     <<: *endurecido
-    image: cloudflare/cloudflared:2026.9.3@sha256:072c067d25ccbe61d46e18f0d0723255f2bb5304f7317caa95b27031520ff92c
+    image: cloudflare/cloudflared:2026.10.3@sha256:faa8e0a1475f137c910be6025f43c8e4092fdd35461b31e19fd1390657a1ff39
     container_name: pub-cloudflared
     user: "65532:65532"
     command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 --config /etc/cloudflared/config.yml run
+    networks: [publico, pub-coldstart]
     volumes:
       # so o config e a credencial DESTE tunel (nao o cert.pem da conta)
       - ./cloudflared:/etc/cloudflared:ro
@@ -70,3 +77,92 @@ services:
     mem_limit: 128m
     cpus: 0.25
     pids_limit: 50
+
+  coldstart-postgres:
+    <<: *endurecido
+    image: postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
+    container_name: pub-coldstart-postgres
+    networks: [pub-coldstart]
+    # postgres precisa de chown/mkdir no proprio diretorio de dados na
+    # inicializacao, incompativel com cap_drop ALL e read_only. Sem rota
+    # no tunel, so acessivel de dentro da rede pub-coldstart mesmo assim.
+    read_only: false
+    cap_drop: []
+    environment:
+      POSTGRES_DB: coldstart
+      POSTGRES_USER: coldstart
+      POSTGRES_PASSWORD: "TE3e9mLFHNWFOO5hTDsd2GIvbruKkCzcHKixDcOqwXU"
+      PGDATA: /dados/pgdata
+    volumes:
+      - ./apps/coldstart/dados/postgres:/dados
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coldstart -d coldstart"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 100
+
+  coldstart-api:
+    <<: *endurecido
+    build:
+      context: ./apps/coldstart
+      dockerfile: Dockerfile.api
+    container_name: pub-coldstart-api
+    networks: [pub-coldstart]
+    depends_on:
+      coldstart-postgres:
+        condition: service_healthy
+    environment:
+      TCC_JWT_SECRET: "uyLmm9QWjZarMTkXtcC8owq7YujplF0s_RzJOvU0ilzZaHaGFgFEqgrD1HXVDMBc"
+      TCC_SENHA: "TCC@2026#Maristela$$Orientadora"
+      TCC_CREDENCIAIS: /dados/credenciais.json
+      TCC_PG_HOST: pub-coldstart-postgres
+      TCC_PG_PORTA: "5432"
+      TCC_PG_BANCO: coldstart
+      TCC_PG_USUARIO: coldstart
+      TCC_PG_SENHA: "TE3e9mLFHNWFOO5hTDsd2GIvbruKkCzcHKixDcOqwXU"
+    volumes:
+      - ./apps/coldstart/dados/credenciais:/dados
+    tmpfs:
+      - /tmp
+    mem_limit: 768m
+    cpus: 0.5
+    pids_limit: 100
+
+  coldstart-frontend:
+    <<: *endurecido
+    build:
+      context: ./apps/coldstart
+      dockerfile: Dockerfile.frontend
+    container_name: pub-coldstart-frontend
+    networks: [pub-coldstart]
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 50
+
+  tcc-pipeline:
+    <<: *endurecido
+    build:
+      context: ./apps/coldstart/pipeline
+      dockerfile: Dockerfile.pipeline
+    container_name: pub-tcc-pipeline
+    networks: [pub-coldstart]
+    depends_on:
+      coldstart-postgres:
+        condition: service_healthy
+    environment:
+      TCC_PG_SENHA: "TE3e9mLFHNWFOO5hTDsd2GIvbruKkCzcHKixDcOqwXU"
+    tmpfs:
+      - /tmp
+    mem_limit: 4g
+    cpus: 5
+    pids_limit: 200
