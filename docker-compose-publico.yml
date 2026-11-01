@@ -162,6 +162,8 @@ services:
         condition: service_healthy
     environment:
       TCC_PG_SENHA: "TE3e9mLFHNWFOO5hTDsd2GIvbruKkCzcHKixDcOqwXU"
+    volumes:
+      - ./apps/coldstart/pipeline/data:/app/data:ro
     tmpfs:
       - /tmp
     mem_limit: 4g
