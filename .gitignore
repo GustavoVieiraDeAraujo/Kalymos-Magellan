@@ -25,3 +25,4 @@ apps/coldstart/api/pyproject.toml
 apps/coldstart/api/iniciar.py
 apps/coldstart/frontend/README.md
 apps/coldstart/frontend/.gitignore
+apps/coldstart/pipeline/data/
