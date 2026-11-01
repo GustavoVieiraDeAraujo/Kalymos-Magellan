@@ -127,6 +127,7 @@ services:
       TCC_PG_BANCO: coldstart
       TCC_PG_USUARIO: coldstart
       TCC_PG_SENHA: "TE3e9mLFHNWFOO5hTDsd2GIvbruKkCzcHKixDcOqwXU"
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
     volumes:
       - ./apps/coldstart/dados/credenciais:/dados
     tmpfs:
