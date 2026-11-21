@@ -1,6 +1,10 @@
+.env
 # segredos: ficam so no servidor (e no backup restic), nunca no git
 cloudflared/credenciais.json
 cloudflared-conta/
+garimpo-dados/
+garimpo-evolution-dados/
+garimpo-secrets/
 
 # estado local do fiscal (gerado a cada execucao)
 fiscal/estado.json
