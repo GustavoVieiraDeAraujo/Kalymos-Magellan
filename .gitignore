@@ -2,9 +2,10 @@
 # segredos: ficam so no servidor (e no backup restic), nunca no git
 cloudflared/credenciais.json
 cloudflared-conta/
-garimpo-dados/
-garimpo-evolution-dados/
-garimpo-secrets/
+kalymos-antennae-dados/
+kalymos-antennae-evolution-dados/
+kalymos-antennae-secrets/
+kalymos-antennae-tunel-sunano-secrets/
 
 # estado local do fiscal (gerado a cada execucao)
 fiscal/estado.json
