@@ -9,11 +9,9 @@ no-autoupdate: true
 
 ingress:
   - hostname: gustavovieiradearaujo.dev
-    service: http://pub-portfolio-frontend:8080
+    service: http://pub-portfolio-frontend-1:8080
   - hostname: www.gustavovieiradearaujo.dev
-    service: http://pub-portfolio-frontend:8080
+    service: http://pub-portfolio-frontend-1:8080
   - hostname: coldstart.gustavovieiradearaujo.dev
-    service: http://pub-coldstart-frontend:8080
-  - hostname: victron.dpdns.org
-    service: http://pub-garimpo-painel:8000
+    service: http://pub-coldstart-frontend-1:8080
   - service: http_status:404
