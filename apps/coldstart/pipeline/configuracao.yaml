@@ -14,7 +14,7 @@ neon:
   caminho: "/home/araujo/Desenvolvimento/Projetos/Nova-Proposta-TCC/poc-prewarming/neon-oss"
 
 banco_de_resultados:
-  host: "pub-coldstart-postgres"
+  host: "pub-coldstart-postgres-1"
   porta: 5432
   banco: "coldstart"
   usuario: "coldstart"
