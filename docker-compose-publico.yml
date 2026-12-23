@@ -161,6 +161,7 @@ services:
     build:
       context: ./apps/coldstart/pipeline
       dockerfile: Dockerfile.pipeline
+    image: kalymos-fornax:latest
     container_name: pub-tcc-pipeline
     networks: [pub-coldstart]
     depends_on:
